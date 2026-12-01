@@ -1,0 +1,7 @@
+# Dependências do projeto Truco Paulista (Protótipo Visual)
+#
+# A versão atual utiliza apenas a biblioteca padrão do Python (tkinter),
+# não exigindo pacotes externos obrigatórios para execução ou testes com unittest.
+#
+# Dependências opcionais para futuras evoluções:
+# Pillow>=10.0.0  # Caso deseje carregar sprites/imagens externas em truco/assets/cards/

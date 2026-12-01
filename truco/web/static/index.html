@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truco Paulista — Frontend Web</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-suit">♣</span>
+        <h1>TRUCO PAULISTA</h1>
+        <span class="brand-pill">WEB · PYTHON ENGINE</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-new-match" class="top-btn top-btn-primary">Nova Partida</button>
+        <button id="btn-toggle-debug" class="top-btn top-btn-secondary">Ocultar Debug</button>
+      </div>
+    </header>
+
+    <!-- Área principal em 3 colunas: Informações (esquerda) | Mesa centralizada | Comandos (direita) -->
+    <main class="main-area">
+      <!-- Coluna Esquerda: Placar, Ranking e Histórico -->
+      <aside class="hud-column hud-left">
+        <!-- Placar -->
+        <section class="panel score-panel">
+          <div class="panel-header">
+            <span class="panel-title">PLACAR</span>
+            <span id="max-score-badge" class="gold-pill">Limite: 12 pts</span>
+          </div>
+          <div class="score-grid">
+            <div class="team-box team-us">
+              <span id="team-us-name" class="team-name">NÓS</span>
+              <span class="team-sub">Sua dupla</span>
+              <span id="team-us-score" class="team-score">0</span>
+              <span class="team-max">/ 12</span>
+            </div>
+            <div class="score-vs">×</div>
+            <div class="team-box team-them">
+              <span id="team-them-name" class="team-name">ELES</span>
+              <span class="team-sub">Adversários</span>
+              <span id="team-them-score" class="team-score">0</span>
+              <span class="team-max">/ 12</span>
+            </div>
+          </div>
+          <div class="score-footer">
+            <span id="hand-value-label">Mão atual: Vale 1 ponto</span>
+            <span id="hand-number-label">Mão #1</span>
+          </div>
+        </section>
+
+        <!-- Ranking de Partidas -->
+        <section class="panel ranking-panel">
+          <div class="panel-header">
+            <span class="panel-title">RANKING</span>
+            <div class="ranking-header-right">
+              <span id="ranking-total-matches" class="gold-pill">0 partidas</span>
+              <button id="btn-reset-ranking" class="mini-reset-btn" title="Zerar ranking">Zerar</button>
+            </div>
+          </div>
+          <div id="ranking-standings" class="ranking-standings"></div>
+          <div id="ranking-recent" class="ranking-recent"></div>
+        </section>
+
+        <!-- Histórico -->
+        <section class="panel log-panel">
+          <div class="panel-header">
+            <span class="panel-title">HISTÓRICO</span>
+          </div>
+          <div id="game-log" class="game-log"></div>
+        </section>
+      </aside>
+
+      <!-- Centro: Mesa quadrada centralizada -->
+      <section class="table-stage" aria-label="Mesa de Truco Paulista">
+        <div class="table-wrapper">
+          <!-- Placas dos 4 jogadores ao redor da mesa -->
+          <div id="seat-north" class="seat-badge seat-north"></div>
+          <div id="partner-signal-bubble" class="signal-bubble hidden"></div>
+          <div id="seat-west" class="seat-badge seat-west"></div>
+          <div id="seat-east" class="seat-badge seat-east"></div>
+          <div id="seat-south" class="seat-badge seat-south"></div>
+
+          <!-- Mesa quadrada de madeira e feltro -->
+          <div class="oval-table">
+            <div class="table-felt">
+              <div class="felt-gold-ring"></div>
+
+              <!-- Mãos dos 4 jogadores -->
+              <div id="hand-north" class="player-hand hand-north"></div>
+              <div id="hand-west" class="player-hand hand-west"></div>
+              <div id="hand-east" class="player-hand hand-east"></div>
+              <div id="hand-south" class="player-hand hand-south"></div>
+
+              <!-- Vira e Manilha posicionados mais acima no quadrante superior direito -->
+              <div class="vira-cluster">
+                <span class="vira-title">VIRA</span>
+                <div class="vira-deck-box">
+                  <div class="deck-back-card"></div>
+                  <div id="vira-card-slot" class="vira-card-slot"></div>
+                </div>
+                <div class="manilha-badge">
+                  <div id="manilha-text" class="manilha-title">★ MANILHA: ?</div>
+                  <div class="manilha-suits">♣ &nbsp; ♥ &nbsp; ♠ &nbsp; ♦</div>
+                </div>
+              </div>
+
+              <!-- Área central ampliada: Rodada e 4 cartas jogadas -->
+              <div class="center-zone">
+                <div class="round-pill">
+                  <span id="round-label">RODADA 1/3</span>
+                  <div id="round-dots" class="round-dots">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                  </div>
+                </div>
+
+                <div class="center-arena">
+                  <div class="played-cross">
+                    <div id="played-north" class="played-slot slot-north"></div>
+                    <div id="played-west" class="played-slot slot-west"></div>
+                    <div id="played-east" class="played-slot slot-east"></div>
+                    <div id="played-south" class="played-slot slot-south"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Ações, Consulta da Parceira, Conversa e Sinais -->
+      <aside class="hud-column hud-right">
+        <!-- Controles principais -->
+        <section class="panel controls-panel">
+          <div class="panel-header">
+            <span class="panel-title">AÇÕES</span>
+          </div>
+          <div class="controls-grid">
+            <div class="controls-row">
+              <button id="btn-play" class="action-btn btn-play" disabled>Jogar carta</button>
+              <button id="btn-play-covered" class="action-btn btn-covered" disabled title="Disponível a partir da 2ª vaza">Jogar coberta</button>
+            </div>
+            <button id="btn-truco" class="action-btn btn-truco" disabled>Pedir Truco (3)</button>
+            <div class="controls-row">
+              <button id="btn-accept" class="action-btn btn-accept" disabled>Aceitar</button>
+              <button id="btn-fold" class="action-btn btn-fold" disabled>Correr</button>
+            </div>
+          </div>
+          <p id="controls-hint" class="controls-hint">
+            Carregando partida...
+          </p>
+          <div id="partner-consult-box" class="partner-consult-box hidden">
+            <div id="partner-consult-question" class="partner-consult-question">
+              💬 Marina: "E aí, o que eu faço agora?"
+            </div>
+            <div class="partner-consult-actions">
+              <button type="button" class="consult-btn" data-choice="play_strongest">⚡ Joga a mais forte</button>
+              <button type="button" class="consult-btn" data-choice="hold_back">✋ Segura</button>
+              <button type="button" class="consult-btn" data-choice="auto">🧠 Você decide</button>
+              <button type="button" id="btn-consult-truco" class="consult-btn consult-truco" data-choice="call_truco">🔥 Pede Truco!</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Conversa tática com a parceira -->
+        <section class="panel partner-panel">
+          <div class="panel-header">
+            <span class="panel-title">CONVERSAR COM A PARCEIRA</span>
+          </div>
+          <div id="directives-bar" class="directives-bar"></div>
+          <div id="partner-reply" class="partner-reply"></div>
+        </section>
+
+        <!-- Sinais para a parceira -->
+        <section class="panel signals-panel">
+          <div class="panel-header">
+            <span class="panel-title">SINAIS PARA A PARCEIRA</span>
+          </div>
+          <div id="signals-bar" class="signals-bar"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Console de Depuração -->
+    <section id="debug-console" class="debug-console">
+      <div class="debug-toolbar">
+        <div class="debug-left">
+          <span class="debug-title">&gt;_ CONSOLE DE DEPURAÇÃO</span>
+          <div class="debug-filters" id="debug-filters">
+            <button class="filter-btn active" data-filter="ALL">ALL</button>
+            <button class="filter-btn" data-filter="ENGINE">ENGINE</button>
+            <button class="filter-btn" data-filter="RULE">RULE</button>
+            <button class="filter-btn" data-filter="AI">AI</button>
+            <button class="filter-btn" data-filter="SIGNAL">SIGNAL</button>
+            <button class="filter-btn" data-filter="STATE">STATE</button>
+            <button class="filter-btn" data-filter="UI">UI</button>
+          </div>
+        </div>
+        <div class="debug-right">
+          <button id="btn-debug-inspect" class="debug-tool-btn">Inspecionar Estado</button>
+          <button id="btn-debug-reveal" class="debug-tool-btn">Revelar Mãos</button>
+          <button id="btn-debug-clear" class="debug-tool-btn">Limpar</button>
+        </div>
+      </div>
+      <div id="debug-output" class="debug-output"></div>
+      <form id="debug-cmd-form" class="debug-cmd-bar" autocomplete="off">
+        <label for="debug-cmd-input" class="debug-prompt">debug&gt;</label>
+        <input id="debug-cmd-input" type="text" placeholder="Digite um comando (help, state, reveal, new, clear)..." />
+        <span class="debug-help-hint">help | state | reveal | new | clear</span>
+      </form>
+    </section>
+    <!-- Modal de Fim de Partida -->
+    <div id="match-over-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-winner-title">
+      <div class="modal-card">
+        <div id="modal-trophy" class="modal-trophy">🏆</div>
+        <h2 id="modal-winner-title" class="modal-title">FIM DE PARTIDA</h2>
+        <p id="modal-final-score" class="modal-score">Nós 12 × 0 Eles</p>
+        <p id="modal-ranking-summary" class="modal-ranking">Ranking: Nós 1 × 0 Eles</p>
+        <p class="modal-question">Deseja jogar uma nova partida?</p>
+        <div class="modal-actions">
+          <button id="btn-modal-new-match" type="button" class="action-btn btn-play">Jogar Nova Partida</button>
+          <button id="btn-modal-close" type="button" class="action-btn btn-covered">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
