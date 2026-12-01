@@ -70,6 +70,8 @@ python run_web.py
 ```
 
 Acesse no navegador: **http://127.0.0.1:8085** *(caso a porta esteja ocupada, o servidor escolhe automaticamente a próxima porta livre e exibe o endereço no terminal)*.
+<img width="1906" height="903" alt="image" src="https://github.com/user-attachments/assets/19fddfac-dda6-44de-8751-fb3706f9d07a" />
+
 
 ### 3. Iniciar a versão Desktop (Tkinter)
 
